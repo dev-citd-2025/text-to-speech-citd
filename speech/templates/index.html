@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chuyển văn bản thành giọng nói</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #dbeafe);
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 700px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      color: #1e3a8a;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+      color: #1f2937;
+    }
+
+    textarea, select, button {
+      width: 100%;
+      font-size: 1rem;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      margin-top: 1.5rem;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+      cursor: pointer;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔊 Chuyển Văn Bản Thành Giọng Nói</h2>
+    <form id="synthForm">
+      <label for="textInput">Nhập nội dung tiếng Anh:</label>
+      <textarea id="textInput" placeholder="Ví dụ: I am learning English every day."></textarea>
+
+      <label for="voiceSelect">Chọn giọng nói:</label>
+      <select id="voiceSelect" name="speaker">
+        <option value="p225">p225 – Giọng nữ</option>
+        <option value="p226">p226 – Giọng nam</option>
+        <option value="p227">p227</option>
+        <option value="p228">p228</option>
+        <option value="p229">p229</option>
+        <option value="p230">p230</option>
+        <option value="p231">p231</option>
+      </select>
+
+      <button type="submit" id="speakBtn">🔈 Phát giọng nói</button>
+    </form>
+
+    <audio id="audioPlayer" controls></audio>
+  </div>
+
+  <script>
+    const form = document.getElementById("synthForm");
+    const audio = document.getElementById("audioPlayer");
+    const speakBtn = document.getElementById("speakBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      speakBtn.disabled = true;
+      speakBtn.innerText = "⏳ Đang xử lý...";
+
+      const text = document.getElementById("textInput").value.trim();
+      const speaker = document.getElementById("voiceSelect").value;
+
+      if (!text) {
+        alert("Vui lòng nhập văn bản!");
+        speakBtn.disabled = false;
+        speakBtn.innerText = "🔈 Phát giọng nói";
+        return;
+      }
+
+      try {
+        const response = await fetch("/synthesize", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, speaker }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          audio.src = data.audio_url;
+          audio.style.display = "block";
+          audio.play();
+        } else {
+          alert("Có lỗi xảy ra khi xử lý.");
+        }
+      } catch (error) {
+        alert("Không thể kết nối tới server.");
+      } finally {
+        speakBtn.disabled = false;
+        speakBtn.innerText = "🔈 Phát giọng nói";
+      }
+    });
+  </script>
+</body>
+</html>
